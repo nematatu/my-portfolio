@@ -1,0 +1,54 @@
+---
+import Base from "../layouts/Base.astro";
+import Viewer from "../components/Viewer.astro";
+import { allDecks, formatDate, type Deck } from "../decks";
+
+export function getStaticPaths() {
+	return allDecks.map((deck) => ({ params: { slug: deck.slug }, props: { deck } }));
+}
+const { deck } = Astro.props as { deck: Deck };
+const pageUrl = new URL(`/${deck.slug}/`, Astro.site).href;
+const embedUrl = new URL(`/embed/${deck.slug}/`, Astro.site).href;
+const embedCode = `<iframe src="${embedUrl}" style="width:100%;aspect-ratio:${deck.aspect.toFixed(4)};border:0" allowfullscreen loading="lazy"></iframe>`;
+const shareUrl = `https://twitter.com/intent/tweet?text=${encodeURIComponent(deck.title)}&url=${encodeURIComponent(pageUrl)}`;
+---
+
+<Base title={deck.title} description={deck.description || `${deck.title}${deck.event ? ` @ ${deck.event}` : ""}`} image={`/thumbs/${deck.slug}.png`}>
+	<main class="container narrow">
+		<Viewer deck={deck} />
+		<section class="deck-info">
+			<h1>{deck.title}</h1>
+			<p class="meta">
+				{deck.date && <time datetime={deck.date}>{formatDate(deck.date)}</time>}
+				{deck.event && (deck.eventUrl ? <a href={deck.eventUrl}>{deck.event}</a> : <span>{deck.event}</span>)}
+				<span>{deck.pages} pages</span>
+			</p>
+			{deck.description && <p class="description">{deck.description}</p>}
+			{
+				deck.tags.length > 0 && (
+					<ul class="tags">
+						{deck.tags.map((t) => (
+							<li>#{t}</li>
+						))}
+					</ul>
+				)
+			}
+			<div class="actions">
+				<a class="btn" href={`/pdf/${deck.slug}.pdf`} download>PDF をダウンロード</a>
+				<a class="btn" href={shareUrl} target="_blank" rel="noopener">X でシェア</a>
+				<button class="btn" type="button" data-copy={embedCode}>埋め込みコードをコピー</button>
+			</div>
+		</section>
+		<p class="back"><a href="/">← 一覧へ</a></p>
+	</main>
+	<script>
+		for (const b of document.querySelectorAll<HTMLButtonElement>("[data-copy]")) {
+			b.addEventListener("click", async () => {
+				await navigator.clipboard.writeText(b.dataset.copy ?? "");
+				const label = b.textContent;
+				b.textContent = "コピーしました";
+				setTimeout(() => (b.textContent = label), 1500);
+			});
+		}
+	</script>
+</Base>

@@ -1,0 +1,15 @@
+---
+import Base from "../../layouts/Base.astro";
+import Viewer from "../../components/Viewer.astro";
+import { allDecks, type Deck } from "../../decks";
+
+export function getStaticPaths() {
+	return allDecks.map((deck) => ({ params: { slug: deck.slug }, props: { deck } }));
+}
+const { deck } = Astro.props as { deck: Deck };
+---
+
+<Base title={deck.title} image={`/thumbs/${deck.slug}.png`} bare>
+	<meta slot="head" name="robots" content="noindex" />
+	<Viewer deck={deck} embed />
+</Base>
