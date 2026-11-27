@@ -90,11 +90,6 @@ async function main() {
 				break;
 			}
 		}
-		if (meta.draft) {
-			console.log(`- ${slug} (draft のためスキップ)`);
-			continue;
-		}
-
 		const data = new Uint8Array(await readFile(src));
 		const doc = await getDocument({ data, cMapUrl, cMapPacked: true, standardFontDataUrl, isEvalSupported: false, verbosity: 0 }).promise;
 		const first = (await doc.getPage(1)).getViewport({ scale: 1 });
@@ -109,14 +104,10 @@ async function main() {
 		decks.push({
 			slug,
 			title: meta.title ?? titleFromSlug(slug),
-			description: meta.description ?? "",
 			event: meta.event ?? "",
-			eventUrl: meta.eventUrl ?? meta.event_url ?? "",
 			date,
-			tags: meta.tags ?? [],
 			pages: doc.numPages,
 			aspect: first.width / first.height,
-			size,
 		});
 		await doc.destroy();
 		console.log(`✓ ${slug} (${decks.at(-1).pages}p)`);

@@ -4,12 +4,10 @@
 	"private": true,
 	"type": "module",
 	"scripts": {
-		"prepare-slides": "node scripts/prepare.mjs",
 		"dev": "node scripts/prepare.mjs && astro dev",
 		"build": "node scripts/prepare.mjs && astro build",
 		"preview": "npm run build && wrangler dev",
-		"deploy": "npm run build && wrangler deploy",
-		"add": "node scripts/add.mjs"
+		"deploy": "npm run build && wrangler deploy"
 	},
 	"dependencies": {
 		"@napi-rs/canvas": "^0.1.100",
